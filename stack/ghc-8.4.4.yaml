@@ -1,7 +1,5 @@
 resolver: lts-12.26
 packages:
-- ../simple-smt
-- ../ghc-tcplugins-trace/ghc-tcplugins-trace
 - ../thoralf/theory
 - ../thoralf/encode
 - ../thoralf/plugin
@@ -17,6 +15,15 @@ packages:
 allow-newer: true
 extra-deps:
 - units-parser-0.1.1.4
-- ghc-corroborate-1.0.0@sha256:60e580741703235dc81232c41b6a7b29b5cf5e337c92ef1745509e8abf22d2b5,3855
+- git: https://github.com/BlockScope/ghc-corroborate
+  commit: 8531c6d204705045e2b068db360e9505f075aeae
+  subdirs:
+  - ghc-corroborate
+- git: https://github.com/blockscope/ghc-tcplugins-trace
+  commit: 23fce40107df1c7f901d6b93aaad8d15064e82ca
+  subdirs:
+  - ghc-tcplugins-trace
+- git: https://github.com/typechecker/simple-smt
+  commit: 94b33853f3cf735c28bb81657cbc2b8493d9f691
 - th-printf-0.7@sha256:db33661f1b66b091b54f1ba7f63d719391cc5f7d32d86c58791e396c76472b61,2338
 - doctest-parallel-0.2.3@sha256:5dfa9e67ba0e09339b6916d722ca7afe5fca7d602abb542dbbd9e45f65679f86,5832

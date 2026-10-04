@@ -1,9 +1,24 @@
 packages:
-    simple-smt
-    ghc-tcplugins-trace/ghc-tcplugins-trace
     build
     thoralf
     uom
     thoralf-uom
 tests: True
 write-ghc-environment-files: always
+
+source-repository-package
+    type: git
+    location: https://github.com/BlockScope/ghc-corroborate
+    tag: 8531c6d204705045e2b068db360e9505f075aeae
+    subdir: ghc-corroborate
+
+source-repository-package
+    type: git
+    location: https://github.com/blockscope/ghc-tcplugins-trace
+    tag: 23fce40107df1c7f901d6b93aaad8d15064e82ca
+    subdir: ghc-tcplugins-trace
+
+source-repository-package
+    type: git
+    location: https://github.com/typechecker/simple-smt
+    tag: 94b33853f3cf735c28bb81657cbc2b8493d9f691

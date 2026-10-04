@@ -2,8 +2,15 @@ resolver: lts-19.21
 install-ghc: false
 system-ghc: true
 packages:
-- ../simple-smt
-- ../ghc-tcplugins-trace/ghc-tcplugins-trace
 - ../.
 extra-deps:
-- ghc-corroborate-1.0.0@sha256:60e580741703235dc81232c41b6a7b29b5cf5e337c92ef1745509e8abf22d2b5,3855
+- git: https://github.com/BlockScope/ghc-corroborate
+  commit: 8531c6d204705045e2b068db360e9505f075aeae
+  subdirs:
+  - ghc-corroborate
+- git: https://github.com/blockscope/ghc-tcplugins-trace
+  commit: 23fce40107df1c7f901d6b93aaad8d15064e82ca
+  subdirs:
+  - ghc-tcplugins-trace
+- git: https://github.com/typechecker/simple-smt
+  commit: 94b33853f3cf735c28bb81657cbc2b8493d9f691

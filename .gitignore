@@ -11,3 +11,4 @@ dist-newstyle/
 .hie/
 .bin/
 stan.html
+cabal.dev.project

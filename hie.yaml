@@ -6,18 +6,6 @@ cradle:
     - path: "build/./Paths_build_plugins_for_blobs.hs"
       component: "build-plugins-for-blobs:exe:build-plugins-for-blobs"
 
-    - path: "ghc-corroborate/ghc-corroborate/src-ghc-tree"
-      component: "lib:ghc-corroborate"
-
-    - path: "ghc-corroborate/ghc-corroborate/src-ghc-9.2"
-      component: "lib:ghc-corroborate"
-
-    - path: "ghc-tcplugins-trace/ghc-tcplugins-trace/src"
-      component: "lib:ghc-tcplugins-trace"
-
-    - path: "simple-smt/./"
-      component: "lib:simple-smt"
-
     - path: "thoralf-encode/src"
       component: "lib:thoralf-encode"
 
