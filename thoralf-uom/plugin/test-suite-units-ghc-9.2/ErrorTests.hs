@@ -130,12 +130,24 @@ opErrorsExpectA_ActualC a b c =
     , "Expected: Quantity " ++ a ++ " One"
     , "Actual: Quantity " ++ c ++ " One"
     ]
+  -- From GHC 9.10, the mismatched types are shown qualified with their
+  -- internal package and module and may wrap over lines.
+  , [ "Couldn't match type"
+    , "Expected: Quantity " ++ a ++ " One"
+    , "Actual: Quantity " ++ c ++ " One"
+    ]
   ]
 
 {-# ANN opErrorsExpectC_ActualB "HLint: ignore Use camelCase" #-}
 opErrorsExpectC_ActualB :: String -> String -> String -> [[String]]
 opErrorsExpectC_ActualB a b c =
   [ [ "Couldn't match type ‘" ++ b ++ "’ with ‘" ++ a ++ "’"
+    , "Expected: Quantity " ++ c ++ " One"
+    , "Actual: Quantity " ++ b ++ " One"
+    ]
+  -- From GHC 9.10, the mismatched types are shown qualified with their
+  -- internal package and module and may wrap over lines.
+  , [ "Couldn't match type"
     , "Expected: Quantity " ++ c ++ " One"
     , "Actual: Quantity " ++ b ++ " One"
     ]

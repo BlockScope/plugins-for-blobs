@@ -38,7 +38,8 @@ infix 4 ~~
 -- '["m"] :/ '["s", "s"] :: UnitSyntax Symbol
 --
 -- >>> :type ["m"] :/ ["s", "s"]
--- ["m"] :/ ["s", "s"] :: Data.String.IsString s => UnitSyntax s
+-- ["m"] :/ ["s", "s"]...
+-- ...
 data UnitSyntax s = [s] :/ [s] deriving (Eq, Show)
 
 -- | Pack up a syntactic representation of a unit as a unit.  For example:

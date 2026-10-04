@@ -14,7 +14,7 @@ allow-newer: true
 extra-deps:
 - units-parser-0.1.1.4
 - git: https://github.com/BlockScope/ghc-corroborate
-  commit: 77575cec39b02b4cb8187da0ee7ba3df6d1bf02b
+  commit: eee6292a497aa4d13c9b6379f1519898a3207f0b
   subdirs:
   - ghc-corroborate
 - git: https://github.com/blockscope/ghc-tcplugins-trace
