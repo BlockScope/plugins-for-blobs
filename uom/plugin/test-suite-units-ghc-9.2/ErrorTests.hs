@@ -49,6 +49,8 @@ given1_errors = [ [ "Could not deduce (a ~ Base \"kg\")"
                   , "from the context: (One *: a) ~ (a *: One)" ]
                 , [ "Could not deduce (Base \"kg\" ~ a)"
                   , "from the context: (One *: a) ~ (a *: One)" ]
+                , [ "Could not deduce ‘Base \"kg\" ~ a’"
+                  , "from the context: (One *: a) ~ (a *: One)" ]
                 ]
 
 
@@ -64,6 +66,8 @@ given2_errors = [ [ "Could not deduce (a ~ Base \"kg\")"
                   , "from the context: (One *: a) ~ (b *: One)" ]
                 , [ "Could not deduce (Base \"kg\" ~ a)"
                   , "from the context: (One *: a) ~ (b *: One)" ]
+                , [ "Could not deduce ‘Base \"kg\" ~ a’"
+                  , "from the context: (One *: a) ~ (b *: One)" ]
                 ]
 
 
@@ -78,6 +82,8 @@ given3_errors = [ [ "Could not deduce (a ~ Base \"s\")"
                 , [ "Could not deduce: Base \"s\" ~ a"
                   , "from the context: (a ^: 2) ~ (b ^: 3)" ]
                 , [ "Could not deduce (Base \"s\" ~ a)"
+                  , "from the context: (a ^: 2) ~ (b ^: 3)" ]
+                , [ "Could not deduce ‘Base \"s\" ~ a’"
                   , "from the context: (a ^: 2) ~ (b ^: 3)" ]
                 ]
 

@@ -5,7 +5,7 @@
 module RowTypes where
 
 import Text.Printf (printf)
-import GHC.TypeLits
+import GHC.TypeLits hiding (SSymbol)
 import Data.Kind
 
 import ThoralfPlugin.Singletons.Symbol

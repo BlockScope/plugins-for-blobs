@@ -41,7 +41,8 @@ import Data.Maybe (mapMaybe)
 import qualified Data.Map as M (fromList, toList)
 import qualified Data.Set as S (fromList, toList)
 import qualified SimpleSMT as SMT (SExpr, not, eq, readSExpr, ppSExpr)
-import Control.Monad.Reader (ReaderT(..), lift, ask, guard)
+import Control.Monad (guard)
+import Control.Monad.Reader (ReaderT(..), lift, ask)
 import GHC.Corroborate hiding ((<>))
 import Language.Haskell.Printf (s)
 
@@ -327,8 +328,10 @@ defConvTy = tryFns [defTyVar, defFn, defTyConApp] where
     defFn ty = do
 #if __GLASGOW_HASKELL__ < 900
         (fn, arg) <- splitFunTy_maybe ty
-#else
+#elif __GLASGOW_HASKELL__ < 906
         (fn, arg, _) <- splitFunTy_maybe ty
+#else
+        (_, _, fn, arg) <- splitFunTy_maybe ty
 #endif
         (fnStr, tv1) <- defConvTy fn
         (argStr, tv2) <- defConvTy arg

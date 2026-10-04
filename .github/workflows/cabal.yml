@@ -16,6 +16,7 @@ jobs:
           # - "8.10.7" is built and tested by the stan action.
           - "9.2.8"
           - "9.4.8"
+          - "9.6.7"
 
     steps:
       - uses: actions/checkout@v4

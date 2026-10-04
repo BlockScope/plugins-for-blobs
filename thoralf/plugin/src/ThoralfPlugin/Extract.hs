@@ -6,7 +6,7 @@ module ThoralfPlugin.Extract
     ) where
 
 import Data.Maybe (mapMaybe)
-import Control.Monad.Reader (guard)
+import Control.Monad (guard)
 import GHC.Corroborate
 
 extractEq :: [Ct] -> [((Type, Type), Ct)]

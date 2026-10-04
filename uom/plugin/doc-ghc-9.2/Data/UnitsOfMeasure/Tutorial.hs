@@ -330,7 +330,6 @@ import Data.UnitsOfMeasure.TH
 --                      with: Base "m"
 --       Expected: Quantity a (Base "m")
 --         Actual: Quantity a (MkUnit "s")
---       NB: ‘Base’ is a non-injective type family
 -- ...
 
 -- $polymorphism

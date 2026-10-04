@@ -38,7 +38,7 @@ import Prelude hiding ((<>))
 #endif
 import GHC.Corroborate
     ( (<>), Type, TyCon, TyVar, Outputable, FastString
-    , ppr, text, isStrLitTy, thenCmp, elemVarSet
+    , ppr, text, fsLit, isStrLitTy, thenCmp, elemVarSet
     )
 import GHC.Corroborate.Compare (cmpType, cmpTypes, cmpTyCon)
 import GHC.Corroborate.Shim (tyVarsOfType, tyVarsOfTypes)
@@ -85,7 +85,7 @@ instance Outputable Atom where
 newtype NormUnit = NormUnit { _NormUnit :: Map.Map Atom Integer } deriving Eq
 
 instance Outputable NormUnit where
-    ppr = ppr . Map.map show . _NormUnit
+    ppr = ppr . Map.map (fsLit . show) . _NormUnit
 
 -- | The group identity, representing the dimensionless unit
 -- >>> showSDocUnsafe $ ppr one

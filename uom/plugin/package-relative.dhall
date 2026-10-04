@@ -26,7 +26,7 @@
                   ]
                 , source-dirs = "${src}test-suite-units"
                 , when =
-                  [ { condition = "impl(ghc >= 9.2) && impl(ghc < 9.6)"
+                  [ { condition = "impl(ghc >= 9.2) && impl(ghc < 9.8)"
                     , source-dirs = [ "${src}test-suite-units-ghc-9.2" ]
                     , other-modules = [ "ErrorTests", "ErrorTestGroups" ]
                     , buildable = True
@@ -86,7 +86,7 @@
                     , "Plugins.UoM.TcPlugin"
                     ]
                   , when =
-                    [ { condition = "impl(ghc >= 9.2) && impl(ghc < 9.6)"
+                    [ { condition = "impl(ghc >= 9.2) && impl(ghc < 9.8)"
                       , source-dirs = [ "${src}doc-ghc-9.2" ]
                       }
                     , { condition = "impl(ghc >= 8.2) && impl(ghc < 9.2)"

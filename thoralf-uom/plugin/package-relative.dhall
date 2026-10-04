@@ -160,7 +160,7 @@
                   ]
                 , source-dirs = "${src}test-suite-units"
                 , when =
-                  [ { condition = "impl(ghc >= 9.2) && impl(ghc < 9.6)"
+                  [ { condition = "impl(ghc >= 9.2) && impl(ghc < 9.8)"
                     , source-dirs = [ "${src}test-suite-units-ghc-9.2" ]
                     , other-modules =
                       [ "Basic", "ErrorTests", "ErrorTestGroups" ]

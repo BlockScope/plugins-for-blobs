@@ -3,7 +3,7 @@
 module Plugins.Thoralf.UoM.Solve (plugin, thoralfUomPlugin, mkThoralfUomInit) where
 
 import Data.Maybe (mapMaybe)
-import Control.Monad.Reader (guard)
+import Control.Monad (guard)
 import GHC.Corroborate
 import Plugins.Print (DebugCts(..), TraceSolution(..), TraceCallCount(..), TraceCts(..))
 
