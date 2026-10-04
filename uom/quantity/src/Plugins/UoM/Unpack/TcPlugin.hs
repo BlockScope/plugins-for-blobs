@@ -10,17 +10,17 @@ import Plugins.UoM.State (UomState(..), mkUoMInit)
 
 uomUnpackPlugin :: DebugCts -> ModuleName -> ModuleName -> FastString -> TcPlugin
 uomUnpackPlugin dbg theory syntax pkg =
-    TcPlugin
-        { tcPluginInit  = mkUoMInit =<< lookupUnitDefs theory syntax pkg
-        , tcPluginSolve = \s gs ds ws -> do
-            unpacks <- unitsUnpack dbg s gs ds ws
-            return $ TcPluginOk [] unpacks
-        , tcPluginStop  = const $ return ()
-        }
+    mkTcPlugin
+        (mkUoMInit =<< lookupUnitDefs theory syntax pkg)
+        (\s evBinds gs ds ws -> do
+            unpacks <- unitsUnpack dbg s evBinds gs ds ws
+            return $ TcPluginOk [] unpacks)
+        (const $ return ())
 
 unitsUnpack
     :: DebugCts
     -> UomState
+    -> EvBindsVar -- ^ Evidence bindings for new givens
     -> [Ct] -- ^ Given constraints
     -> [Ct] -- ^ Derived constraints
     -> [Ct] -- ^ Wanted constraints
@@ -28,10 +28,10 @@ unitsUnpack
 unitsUnpack
     dbgPlugin@DebugCts{traceCallCount}
     UomState{unitDefs, callsRef}
-    givens _deriveds wanteds
+    evBinds givens _deriveds wanteds
 
     | null wanteds = do logCalls; return []
-    | otherwise = do logCalls; lookForUnpacks unitDefs givens wanteds
+    | otherwise = do logCalls; lookForUnpacks evBinds unitDefs givens wanteds
     where
         logCalls = do
             calls <- unsafeTcPluginTcM $ readMutVar callsRef

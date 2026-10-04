@@ -21,7 +21,7 @@
               { source-dirs = [ "${src}src" ]
               , dependencies =
                     defs.dependencies
-                  # [ "deepseq >=1.3 && <1.5"
+                  # [ "deepseq >=1.3 && <1.6"
                     , "template-haskell >=2.9"
                     , "containers >=0.5"
                     , "ghc-corroborate"
@@ -52,12 +52,12 @@
               , other-modules = [] : List Text
               }
             , when =
-              [ { condition = "impl(ghc >= 9.2) && impl(ghc < 9.4)"
+              [ { condition = "impl(ghc >= 9.2) && impl(ghc < 9.6)"
                 , source-dirs =
                   [ "${src}src-ghc-9.0", "${src}src-StandaloneKindSignatures" ]
                 , dependencies =
                   [ { name = "ghc"
-                    , version = ">=9.2 && <9.4"
+                    , version = ">=9.2 && <9.6"
                     , mixin = [] : List Text
                     }
                   ]
@@ -189,7 +189,7 @@
               =
               { dependencies =
                     defs.dependencies
-                  # [ "deepseq >=1.3 && <1.5"
+                  # [ "deepseq >=1.3 && <1.6"
                     , "template-haskell >=2.9"
                     , "containers >=0.5"
                     , "ghc-corroborate"

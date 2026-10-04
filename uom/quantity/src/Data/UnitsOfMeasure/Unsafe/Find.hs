@@ -14,7 +14,9 @@ import Data.UnitsOfMeasure.Unsafe.NormalForm (BaseUnit)
 import Data.UnitsOfMeasure.Unsafe.UnitDefs (UnitDefs(..))
 
 lookForUnpacks
-    :: UnitDefs
+    :: EvBindsVar
+    -- ^ The evidence bindings for new givens.
+    -> UnitDefs
     -> [Ct]
     -- ^ The given constraints.
     -> [Ct]
@@ -23,6 +25,7 @@ lookForUnpacks
     -- ^ The unpacked units as constraints to be introduced as new work for
     -- typechecking constraint solver.
 lookForUnpacks
+    evBinds
     uds@UnitDefs{unpackTyCon = tyConUnpack, unitSyntaxPromotedDataCon = tyConSyntax}
     givens wanteds = mapM unpackCt unpacks where
     unpacks = concatMap collectCt $ givens ++ wanteds
@@ -30,7 +33,7 @@ lookForUnpacks
     collectCt ct = collectType uds ct $ ctEvPred $ ctEvidence ct
 
     unpackCt (ct, a, xs) =
-        newGivenCt loc (mkEqPred ty1 ty2) (evByFiat "units" ty1 ty2)
+        newGivenCt evBinds loc (mkEqPred ty1 ty2) (evByFiat "units" ty1 ty2)
         where
             ty1 = TyConApp tyConUnpack [a]
             ty2 = reifyUnitUnpacked tyConSyntax xs

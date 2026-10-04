@@ -24,25 +24,26 @@ import Plugins.UoM.Solve.TcPlugin (reportContradiction, substItemToCt)
 
 uomSimplifyPlugin :: DebugCts -> ModuleName -> ModuleName -> FastString -> TcPlugin
 uomSimplifyPlugin dbg theory syntax pkg =
-    TcPlugin
-        { tcPluginInit  = mkUoMInit =<< lookupUnitDefs theory syntax pkg
-        , tcPluginSolve = unitsSimplify dbg
-        , tcPluginStop  = const $ return ()
-        }
+    mkTcPlugin
+        (mkUoMInit =<< lookupUnitDefs theory syntax pkg)
+        (unitsSimplify dbg)
+        (const $ return ())
 
 unitsSimplify
     :: DebugCts
     -> UomState
+    -> EvBindsVar -- ^ Evidence bindings for new givens
     -> [Ct] -- ^ Given constraints
     -> [Ct] -- ^ Derived constraints
     -> [Ct] -- ^ Wanted constraints
     -> TcPluginM TcPluginResult
-unitsSimplify dbg s@UomState{unitDefs} gs ds ws = unitsSimplify' dbg s (f gs) ds (f ws) where
+unitsSimplify dbg s@UomState{unitDefs} evBinds gs ds ws = unitsSimplify' dbg s evBinds (f gs) ds (f ws) where
     f = fst . partitionEithers . map (toUnitEquality unitDefs)
 
 unitsSimplify'
     :: DebugCts
     -> UomState
+    -> EvBindsVar
     -> [UnitEquality]
     -> [Ct]
     -> [UnitEquality]
@@ -50,7 +51,7 @@ unitsSimplify'
 unitsSimplify'
     dbgPlugin@DebugCts{traceCallCount}
     UomState{unitDefs, callsRef}
-    unit_givens deriveds unit_wanteds
+    evBinds unit_givens deriveds unit_wanteds
 
     | null unit_wanteds = do
         logCalls
@@ -94,7 +95,7 @@ unitsSimplify'
                             TcPluginOk solvedCts
                             <$>
                                 mapM
-                                    (substItemToCt unitDefs)
+                                    (substItemToCt evBinds unitDefs)
                                     (filter
                                         (isWanted . ctEvidence . siCt)
                                         (substsSubst
@@ -132,6 +133,6 @@ unitsSimplify'
                 (pprCtsStepSolution dbgPlugin "cts-solution" indent x)
 
         contradiction eq = do
-            contra <- reportContradiction unitDefs eq
+            contra <- reportContradiction evBinds unitDefs eq
             logCtsSolution contra
             return contra

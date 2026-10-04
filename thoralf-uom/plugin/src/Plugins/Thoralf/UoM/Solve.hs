@@ -76,11 +76,10 @@ thoralfUomPlugin
     -> TcPluginM TheoryEncoding
     -> TcPlugin
 thoralfUomPlugin dbgPlugin dbgSmt pkgModuleName seed =
-    TcPlugin
-        { tcPluginInit = fst <$> mkThoralfUomInit dbgSmt pkgModuleName seed
-        , tcPluginSolve = thoralfSolver dbgPlugin dbgSmt
-        , tcPluginStop = thoralfStop
-        }
+    mkTcPlugin
+        (fst <$> mkThoralfUomInit dbgSmt pkgModuleName seed)
+        (\s _ -> thoralfSolver dbgPlugin dbgSmt s)
+        thoralfStop
 
 _extractEq :: UnitDefs -> [Ct] -> [((Type, Type), Ct)]
 _extractEq uds = mapMaybe (_maybeExtractTyEq uds)

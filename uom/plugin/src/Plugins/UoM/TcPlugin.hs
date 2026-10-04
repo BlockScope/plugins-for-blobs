@@ -11,11 +11,10 @@ import Plugins.UoM.Solve.TcPlugin (unitsSolve)
 
 uomPlugin :: DebugCts -> ModuleName -> ModuleName -> FastString -> TcPlugin
 uomPlugin dbg theory syntax pkg =
-    TcPlugin
-        { tcPluginInit  = mkUoMInit =<< lookupUnitDefs theory syntax pkg
-        , tcPluginSolve = \s gs ds ws -> do
-            unpacks <- unitsUnpack dbg s gs ds ws
+    mkTcPlugin
+        (mkUoMInit =<< lookupUnitDefs theory syntax pkg)
+        (\s evBinds gs ds ws -> do
+            unpacks <- unitsUnpack dbg s evBinds gs ds ws
             eqs <- unitsEq dbg unpacks s gs ds ws
-            unitsSolve dbg unpacks eqs s gs ds ws
-        , tcPluginStop  = const $ return ()
-        }
+            unitsSolve dbg unpacks eqs s evBinds gs ds ws)
+        (const $ return ())

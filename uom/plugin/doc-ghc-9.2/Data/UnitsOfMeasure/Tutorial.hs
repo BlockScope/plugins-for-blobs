@@ -205,7 +205,6 @@ import Data.UnitsOfMeasure.TH
 -- >>> :type (1 % 1) :: Quantity _ One
 -- <BLANKLINE>
 -- ...
---     • Couldn't match expected type: Quantity w1 One
 --                   with actual type: GHC.Real.Ratio a0
 --     • In the expression: (1 % 1) :: Quantity _ One
 -- ...

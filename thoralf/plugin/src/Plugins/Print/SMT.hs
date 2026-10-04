@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE RecordWildCards, NamedFieldPuns #-}
 
 {-# OPTIONS_GHC -Wno-orphans #-}
@@ -487,9 +488,15 @@ pprSmtWanteds (Indent i) (SmtWanteds es) = let tab = replicate (2 * i) ' ' in
         es
 
 -- | Adds a SMT2 comment @"; Compiling _"@ naming the module being compiled.
+#if __GLASGOW_HASKELL__ >= 904
+compilingModuleSmtComment :: MonadIO m => ParsedResult -> m ParsedResult
+compilingModuleSmtComment m = do
+    let modName = fmap unLoc . hsmodName . unLoc . hpm_module . parsedResultModule
+#else
 compilingModuleSmtComment :: MonadIO m => HsParsedModule -> m HsParsedModule
 compilingModuleSmtComment m = do
     let modName = fmap unLoc . hsmodName . unLoc . hpm_module
+#endif
     let msg = "; Compiling " ++ maybe "an unnamed module" moduleNameString (modName m)
     liftIO $ putStrLn msg
     return m

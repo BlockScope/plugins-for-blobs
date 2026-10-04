@@ -33,19 +33,19 @@ import Plugins.UoM.State (UomState(..), mkUoMInit)
 
 uomSolvePlugin :: DebugCts -> ModuleName -> ModuleName -> FastString -> TcPlugin
 uomSolvePlugin dbg theory syntax pkg =
-    TcPlugin
-        { tcPluginInit  = mkUoMInit =<< lookupUnitDefs theory syntax pkg
-        , tcPluginSolve = \s gs ds ws -> do
+    mkTcPlugin
+        (mkUoMInit =<< lookupUnitDefs theory syntax pkg)
+        (\s evBinds gs ds ws -> do
             eqs <- unitsEq dbg [] s gs ds ws
-            unitsSolve dbg [] eqs s gs ds ws
-        , tcPluginStop  = const $ return ()
-        }
+            unitsSolve dbg [] eqs s evBinds gs ds ws)
+        (const $ return ())
 
 unitsSolve
     :: DebugCts
     -> [Ct] -- ^ Unpacked given units
     -> ([UnitEquality], [UnitEquality]) -- ^ Unit givens and unit wanteds
     -> UomState
+    -> EvBindsVar -- ^ Evidence bindings for new givens
     -> [Ct] -- ^ Given constraints
     -> [Ct] -- ^ Derived constraints
     -> [Ct] -- ^ Wanted constraints
@@ -55,7 +55,7 @@ unitsSolve
     unpacks
     (unit_givens, unit_wanteds)
     UomState{unitDefs, callsRef}
-    givens deriveds wanteds
+    evBinds givens deriveds wanteds
 
     | null wanteds = do
         logCalls
@@ -103,7 +103,7 @@ unitsSolve
                             TcPluginOk solvedCts
                             <$>
                                 mapM
-                                    (substItemToCt unitDefs)
+                                    (substItemToCt evBinds unitDefs)
                                     (filter
                                         (isWanted . ctEvidence . siCt)
                                         (substsSubst
@@ -140,22 +140,23 @@ unitsSolve
                 (pprCtsStepSolution dbgPlugin "cts-solution" indent x)
 
         contradiction eq = do
-            contra <- reportContradiction unitDefs eq
+            contra <- reportContradiction evBinds unitDefs eq
             logCtsSolution contra
             return contra
 
-reportContradiction :: UnitDefs -> UnitEquality -> TcPluginM TcPluginResult
-reportContradiction uds eq =
-    TcPluginContradiction . pure <$> fromUnitEqualityForContradiction uds eq
+reportContradiction :: EvBindsVar -> UnitDefs -> UnitEquality -> TcPluginM TcPluginResult
+reportContradiction evBinds uds eq =
+    TcPluginContradiction . pure <$> fromUnitEqualityForContradiction evBinds uds eq
 
 -- See #22 for why we need this
-fromUnitEqualityForContradiction :: UnitDefs -> UnitEquality -> TcPluginM Ct
-fromUnitEqualityForContradiction uds (UnitEquality ct u v) =
+fromUnitEqualityForContradiction :: EvBindsVar -> UnitDefs -> UnitEquality -> TcPluginM Ct
+fromUnitEqualityForContradiction evBinds uds (UnitEquality ct u v) =
     case classifyPredType $ ctEvPred $ ctEvidence ct of
         EqPred NomEq _ _ -> return ct
         _
             | isGivenCt ct ->
                 newGivenCt
+                    evBinds
                     (ctLoc ct)
                     (mkEqPred u' v')
                     (mkFunnyEqEvidence "units" (ctPred ct) u' v')
@@ -165,9 +166,9 @@ fromUnitEqualityForContradiction uds (UnitEquality ct u v) =
         u' = reifyUnit uds u
         v' = reifyUnit uds v
 
-substItemToCt :: UnitDefs -> SubstItem -> TcPluginM Ct
-substItemToCt uds si
-    | isGiven (ctEvidence ct) = newGivenCt loc prd $ evByFiat "units" ty1 ty2
+substItemToCt :: EvBindsVar -> UnitDefs -> SubstItem -> TcPluginM Ct
+substItemToCt evBinds uds si
+    | isGiven (ctEvidence ct) = newGivenCt evBinds loc prd $ evByFiat "units" ty1 ty2
     | otherwise = newWantedCt loc prd
     where
         prd = mkEqPred ty1 ty2

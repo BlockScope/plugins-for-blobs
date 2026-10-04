@@ -14,11 +14,11 @@ allow-newer: true
 extra-deps:
 - units-parser-0.1.1.4
 - git: https://github.com/BlockScope/ghc-corroborate
-  commit: 8531c6d204705045e2b068db360e9505f075aeae
+  commit: 84e28e55d76c5894ff0ee003b5decac386f795cc
   subdirs:
   - ghc-corroborate
 - git: https://github.com/blockscope/ghc-tcplugins-trace
-  commit: 23fce40107df1c7f901d6b93aaad8d15064e82ca
+  commit: ef63cbabc36ac9cfd80384ed7bdb21a4c5979bc4
   subdirs:
   - ghc-tcplugins-trace
 - git: https://github.com/typechecker/simple-smt

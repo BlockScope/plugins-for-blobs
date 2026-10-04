@@ -23,7 +23,7 @@ license:        MPL-2.0
 license-file:   LICENSE.md
 build-type:     Simple
 tested-with:
-    GHC == 8.2.2, GHC == 8.10.7, GHC == 9.2.2
+    GHC == 8.2.2, GHC == 8.10.7, GHC == 9.2.8, GHC == 9.4.8
 extra-source-files:
     LICENSE.md
 
@@ -270,7 +270,7 @@ library uom-plugin
   build-depends:
       base >=4.9.1.0 && <5
     , containers >=0.5
-    , deepseq >=1.3 && <1.5
+    , deepseq >=1.3 && <1.6
     , ghc-corroborate
     , ghc-tcplugins-extra
     , ghc-tcplugins-trace
@@ -284,7 +284,7 @@ library uom-plugin
     ghc-options: -Wall -Wno-unticked-promoted-constructors -fwrite-ide-info -hiedir=.hie
   else
     ghc-options: -Wall -Wno-unticked-promoted-constructors
-  if impl(ghc >= 9.2) && impl(ghc < 9.4)
+  if impl(ghc >= 9.2) && impl(ghc < 9.6)
     hs-source-dirs:
         uom/plugin/doc-ghc-9.2
   if impl(ghc >= 8.2) && impl(ghc < 9.2)
@@ -336,7 +336,7 @@ library uom-quantity
   build-depends:
       base >=4.9.1.0 && <5
     , containers >=0.5
-    , deepseq >=1.3 && <1.5
+    , deepseq >=1.3 && <1.6
     , ghc-corroborate
     , ghc-tcplugins-trace
     , template-haskell >=2.9
@@ -346,12 +346,12 @@ library uom-quantity
     ghc-options: -Wall -Wno-unticked-promoted-constructors -fwrite-ide-info -hiedir=.hie
   else
     ghc-options: -Wall -Wno-unticked-promoted-constructors
-  if impl(ghc >= 9.2) && impl(ghc < 9.4)
+  if impl(ghc >= 9.2) && impl(ghc < 9.6)
     hs-source-dirs:
         uom/quantity/src-ghc-9.0
         uom/quantity/src-StandaloneKindSignatures
     build-depends:
-        ghc >=9.2 && <9.4
+        ghc >=9.2 && <9.6
   if impl(ghc >= 9.0) && impl(ghc < 9.2)
     hs-source-dirs:
         uom/quantity/src-ghc-9.0
@@ -441,7 +441,7 @@ library uom-th
   build-depends:
       base >=4.9.1.0 && <5
     , containers >=0.5
-    , deepseq >=1.3 && <1.5
+    , deepseq >=1.3 && <1.6
     , ghc-corroborate
     , ghc-tcplugins-extra
     , plugins-for-blobs:uom-quantity
@@ -661,7 +661,7 @@ test-suite thoralf-units
     ghc-options: -Wall -Wno-unticked-promoted-constructors -fwrite-ide-info -hiedir=.hie
   else
     ghc-options: -Wall -Wno-unticked-promoted-constructors
-  if impl(ghc >= 9.2) && impl(ghc < 9.4)
+  if impl(ghc >= 9.2) && impl(ghc < 9.6)
     other-modules:
         Basic
         ErrorTests
@@ -821,7 +821,7 @@ test-suite uom-quantity-doctest
       QuickCheck
     , base >=4.9.1.0 && <5
     , containers >=0.5
-    , deepseq >=1.3 && <1.5
+    , deepseq >=1.3 && <1.6
     , doctest-parallel >=0.2.3
     , ghc-corroborate
     , ghc-tcplugins-trace
@@ -853,7 +853,7 @@ test-suite uom-tutorial-doctest
     ghc-options: -Wall -Wno-unticked-promoted-constructors -fwrite-ide-info -hiedir=.hie
   else
     ghc-options: -Wall -Wno-unticked-promoted-constructors
-  if impl(ghc >= 9.2) && impl(ghc < 9.4)
+  if impl(ghc >= 9.2) && impl(ghc < 9.6)
     other-modules:
         Data.UnitsOfMeasure.Tutorial
     hs-source-dirs:
@@ -893,7 +893,7 @@ test-suite uom-units
     ghc-options: -Wall -Wno-unticked-promoted-constructors -fwrite-ide-info -hiedir=.hie
   else
     ghc-options: -Wall -Wno-unticked-promoted-constructors
-  if impl(ghc >= 9.2) && impl(ghc < 9.4)
+  if impl(ghc >= 9.2) && impl(ghc < 9.6)
     other-modules:
         ErrorTests
         ErrorTestGroups
@@ -937,7 +937,7 @@ test-suite uom-unpack-solve
     ghc-options: -Wall -Wno-unticked-promoted-constructors -fwrite-ide-info -hiedir=.hie
   else
     ghc-options: -Wall -Wno-unticked-promoted-constructors
-  if impl(ghc >= 9.2) && impl(ghc < 9.4)
+  if impl(ghc >= 9.2) && impl(ghc < 9.6)
     other-modules:
         ErrorTests
         ErrorTestGroups

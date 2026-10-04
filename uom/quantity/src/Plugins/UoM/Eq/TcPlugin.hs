@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE NamedFieldPuns #-}
 
 module Plugins.UoM.Eq.TcPlugin (uomEqPlugin, uomUnpackEqPlugin, unitsEq, evMagic) where
@@ -17,34 +18,42 @@ import Plugins.UoM.State (UomState(..), mkUoMInit)
 
 uomEqPlugin :: DebugCts -> ModuleName -> ModuleName -> FastString -> TcPlugin
 uomEqPlugin dbg theory syntax pkg =
-    TcPlugin
-        { tcPluginInit  = mkUoMInit =<< lookupUnitDefs theory syntax pkg
-        , tcPluginSolve = \s@UomState{unitDefs = ud} gs ds ws -> do
+    mkTcPlugin
+        (mkUoMInit =<< lookupUnitDefs theory syntax pkg)
+        (\s@UomState{unitDefs = ud} _ gs ds ws -> do
             (gs', ws') <- unitsEq dbg [] s gs ds ws
             let gs'' =
                     [ (evMagic "uom-eq" ud ct, ct)
                     | g <- gs'
                     , let ct = fromUnitEquality g
                     ]
-            return $ TcPluginOk gs'' (fromUnitEquality <$> ws')
-        , tcPluginStop  = const $ return ()
-        }
+            return $ TcPluginOk gs'' (newWork ws'))
+        (const $ return ())
 
 uomUnpackEqPlugin :: DebugCts -> ModuleName -> ModuleName -> FastString -> TcPlugin
 uomUnpackEqPlugin dbg theory syntax pkg =
-    TcPlugin
-        { tcPluginInit  = mkUoMInit =<< lookupUnitDefs theory syntax pkg
-        , tcPluginSolve = \s@UomState{unitDefs = ud} gs ds ws -> do
-            unpacks <- unitsUnpack dbg s gs ds ws
+    mkTcPlugin
+        (mkUoMInit =<< lookupUnitDefs theory syntax pkg)
+        (\s@UomState{unitDefs = ud} evBinds gs ds ws -> do
+            unpacks <- unitsUnpack dbg s evBinds gs ds ws
             (gs', ws') <- unitsEq dbg unpacks s gs ds ws
             let gs'' =
                     [ (evMagic "uom-unpack-eq" ud ct, ct)
                     | g <- gs'
                     , let ct = fromUnitEquality g
                     ]
-            return $ TcPluginOk gs'' (fromUnitEquality <$> ws')
-        , tcPluginStop  = const $ return ()
-        }
+            return $ TcPluginOk gs'' (newWork ws'))
+        (const $ return ())
+
+-- | The wanted unit equalities to emit as new work. From GHC 9.4, emitting
+-- these again has the solver going round again with the same constraints until
+-- it hits its iteration limit.
+newWork :: [UnitEquality] -> [Ct]
+#if __GLASGOW_HASKELL__ >= 904
+newWork _ = []
+#else
+newWork = fmap fromUnitEquality
+#endif
 
 unitsEq
     :: DebugCts

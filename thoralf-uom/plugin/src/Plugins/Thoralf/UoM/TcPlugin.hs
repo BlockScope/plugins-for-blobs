@@ -46,17 +46,16 @@ thoralfDelayEqPlugin
     -> TcPluginM TheoryEncoding
     -> TcPlugin
 thoralfDelayEqPlugin dbgCts dbgSmt pkgModuleName seed =
-    TcPlugin
-        { tcPluginInit = mkThoralfUomInit dbgSmt pkgModuleName seed
-        , tcPluginSolve = \(s, ud) gs ds ws -> do
+    mkTcPlugin
+        (mkThoralfUomInit dbgSmt pkgModuleName seed)
+        (\(s, ud) evBinds gs ds ws -> do
             (_, calls) <- unsafeTcPluginTcM . readMutVar $ smtSolverRef s
             calls' <- unsafeTcPluginTcM $ newMutVar calls
             let uomState = UomState ud calls'
-            unpacks <- unitsUnpack dbgCts uomState gs ds ws
+            unpacks <- unitsUnpack dbgCts uomState evBinds gs ds ws
             eqs <- unitsEq dbgCts unpacks uomState gs ds ws
-            delayEqSolve dbgCts dbgSmt unpacks eqs ud s gs ds ws
-        , tcPluginStop = thoralfStop <$> fst
-        }
+            delayEqSolve dbgCts dbgSmt unpacks eqs ud s gs ds ws)
+        (thoralfStop <$> fst)
 
 delayEqSolve
     :: DebugCts

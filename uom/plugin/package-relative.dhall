@@ -26,7 +26,7 @@
                   ]
                 , source-dirs = "${src}test-suite-units"
                 , when =
-                  [ { condition = "impl(ghc >= 9.2) && impl(ghc < 9.4)"
+                  [ { condition = "impl(ghc >= 9.2) && impl(ghc < 9.6)"
                     , source-dirs = [ "${src}test-suite-units-ghc-9.2" ]
                     , other-modules = [ "ErrorTests", "ErrorTestGroups" ]
                     , buildable = True
@@ -63,7 +63,7 @@
                   , dependencies =
                         defs.dependencies
                       # [ "containers >=0.5"
-                        , "deepseq >=1.3 && <1.5"
+                        , "deepseq >=1.3 && <1.6"
                         , "ghc-tcplugins-extra"
                         , "ghc-tcplugins-trace"
                         , "ghc-corroborate"
@@ -86,7 +86,7 @@
                     , "Plugins.UoM.TcPlugin"
                     ]
                   , when =
-                    [ { condition = "impl(ghc >= 9.2) && impl(ghc < 9.4)"
+                    [ { condition = "impl(ghc >= 9.2) && impl(ghc < 9.6)"
                       , source-dirs = [ "${src}doc-ghc-9.2" ]
                       }
                     , { condition = "impl(ghc >= 8.2) && impl(ghc < 9.2)"

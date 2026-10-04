@@ -55,11 +55,10 @@ thoralfPlugin
     -> TcPluginM TheoryEncoding
     -> TcPlugin
 thoralfPlugin dbgPlugin dbgSmt pkgModuleName seed =
-    TcPlugin
-        { tcPluginInit = mkThoralfInit pkgModuleName seed dbgSmt
-        , tcPluginSolve = thoralfSolver dbgPlugin dbgSmt
-        , tcPluginStop = thoralfStop
-        }
+    mkTcPlugin
+        (mkThoralfInit pkgModuleName seed dbgSmt)
+        (\s _ -> thoralfSolver dbgPlugin dbgSmt s)
+        thoralfStop
 
 -- TODO: Contribute upstream to SimpleSMT to avoid matching on string prefixes.
 solverWithLevel :: TraceSmtTalk -> IO SMT.Solver
