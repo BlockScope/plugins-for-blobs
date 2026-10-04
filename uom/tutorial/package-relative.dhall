@@ -30,7 +30,7 @@
               , source-dirs = [ "${src}src" ]
               , other-modules = [ "Plugins.UoM.UnitDefs" ]
               , when =
-                [ { condition = "impl(ghc >= 9.2) && impl(ghc < 9.8)"
+                [ { condition = "impl(ghc >= 9.2) && impl(ghc < 9.10)"
                   , source-dirs =
                     [ "${src}doc-ghc-9.2"
                     , "${src}test-suite-doctest-ghc-9.2"

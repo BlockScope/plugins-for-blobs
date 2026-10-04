@@ -19,7 +19,7 @@
       , github = "blockscope/plugins-for-blobs"
       , license = "MPL-2.0"
       , license-file = "LICENSE.md"
-      , tested-with = "GHC == 8.2.2, GHC == 8.10.7, GHC == 9.2.8, GHC == 9.4.8, GHC == 9.6.7"
+      , tested-with = "GHC == 8.2.2, GHC == 8.10.7, GHC == 9.2.8, GHC == 9.4.8, GHC == 9.6.7, GHC == 9.8.4"
       , extra-source-files = [ "LICENSE.md" ]
       , dependencies = [ "base >=4.9.1.0 && <5" ]
       , when =
