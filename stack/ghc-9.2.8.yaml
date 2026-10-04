@@ -15,7 +15,7 @@ packages:
 - ../uom/examples
 extra-deps:
 - git: https://github.com/BlockScope/ghc-corroborate
-  commit: 9d3d992113e5a73b3b6d1290d2dd11423b40c43c
+  commit: 6f50d186a42644f7fc2a31465dd3b91a9c305568
   subdirs:
   - ghc-corroborate
 - git: https://github.com/blockscope/ghc-tcplugins-trace

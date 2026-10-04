@@ -42,7 +42,7 @@ test-suite doctest
     ghc-options: -Wall -Wno-unticked-promoted-constructors -fwrite-ide-info -hiedir=.hie
   else
     ghc-options: -Wall -Wno-unticked-promoted-constructors
-  if impl(ghc >= 9.2) && impl(ghc < 9.14)
+  if impl(ghc >= 9.2) && impl(ghc < 9.16)
     other-modules:
         Data.UnitsOfMeasure.Tutorial
     hs-source-dirs:
