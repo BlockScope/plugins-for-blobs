@@ -5,7 +5,7 @@ packages:
 - ../
 extra-deps:
 - git: https://github.com/BlockScope/ghc-corroborate
-  commit: eee6292a497aa4d13c9b6379f1519898a3207f0b
+  commit: 9d3d992113e5a73b3b6d1290d2dd11423b40c43c
   subdirs:
   - ghc-corroborate
 - git: https://github.com/blockscope/ghc-tcplugins-trace

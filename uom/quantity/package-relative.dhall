@@ -52,12 +52,12 @@
               , other-modules = [] : List Text
               }
             , when =
-              [ { condition = "impl(ghc >= 9.2) && impl(ghc < 9.12)"
+              [ { condition = "impl(ghc >= 9.2) && impl(ghc < 9.14)"
                 , source-dirs =
                   [ "${src}src-ghc-9.0", "${src}src-StandaloneKindSignatures" ]
                 , dependencies =
                   [ { name = "ghc"
-                    , version = ">=9.2 && <9.12"
+                    , version = ">=9.2 && <9.14"
                     , mixin = [] : List Text
                     }
                   ]

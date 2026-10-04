@@ -23,7 +23,7 @@ license:        MPL-2.0
 license-file:   LICENSE.md
 build-type:     Simple
 tested-with:
-    GHC == 8.2.2, GHC == 8.10.7, GHC == 9.2.8, GHC == 9.4.8, GHC == 9.6.7, GHC == 9.8.4, GHC == 9.10.3
+    GHC == 8.2.2, GHC == 8.10.7, GHC == 9.2.8, GHC == 9.4.8, GHC == 9.6.7, GHC == 9.8.4, GHC == 9.10.3, GHC == 9.12.4
 extra-source-files:
     LICENSE.md
 
@@ -245,7 +245,7 @@ test-suite thoralf-units
     ghc-options: -Wall -Wno-unticked-promoted-constructors -fwrite-ide-info -hiedir=.hie
   else
     ghc-options: -Wall -Wno-unticked-promoted-constructors
-  if impl(ghc >= 9.2) && impl(ghc < 9.12)
+  if impl(ghc >= 9.2) && impl(ghc < 9.14)
     other-modules:
         Basic
         ErrorTests
