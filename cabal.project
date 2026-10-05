@@ -23,7 +23,7 @@ write-ghc-environment-files: always
 source-repository-package
     type: git
     location: https://github.com/BlockScope/ghc-corroborate
-    tag: b6b729de2ef4676d80100f10d25391b4c822ac79
+    tag: a42966a58d9d8cf01c6c5a382e65882d09058f42
     subdir: ghc-corroborate
 
 source-repository-package
