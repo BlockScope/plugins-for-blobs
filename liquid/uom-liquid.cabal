@@ -9,6 +9,9 @@ description:
   the @liquid@ flag to have LiquidHaskell check them.
 license:       BSD-3-Clause
 build-type:    Simple
+extra-source-files:
+  README.md
+  check.sh
 
 flag liquid
   description: Check the specifications and proofs with LiquidHaskell (needs Z3)
