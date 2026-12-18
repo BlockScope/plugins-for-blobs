@@ -1,0 +1,31 @@
+cabal-version: 3.0
+name:          uom-agda
+version:       0.1.0.0
+synopsis:      Units of measure checked by Agda, extracted to Haskell by agda2hs
+description:
+  The unit-indexed sources are in @src/*.agda@. Agda checks the units and
+  @agda2hs@ generates the Haskell in @gen@, with the units erased. Run
+  @./generate.sh@ to regenerate.
+license:       BSD-3-Clause
+build-type:    Simple
+extra-source-files:
+  generate.sh
+  uom-agda.agda-lib
+  src/UoM/*.agda
+  should-fail/*.agda
+
+library
+  exposed-modules:
+    UoM.Examples
+    UoM.Quantity
+  hs-source-dirs:   gen
+  build-depends:    base >=4.13 && <5
+  default-language: Haskell2010
+  ghc-options:      -Wall
+
+executable uom-agda-examples
+  main-is:          Main.hs
+  hs-source-dirs:   app
+  build-depends:    base, uom-agda
+  default-language: Haskell2010
+  ghc-options:      -Wall

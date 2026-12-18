@@ -1,0 +1,4 @@
+name: uom-agda
+depend: agda2hs-base
+include: src
+flags: --erasure
