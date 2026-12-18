@@ -11,7 +11,14 @@ trap 'rm -f "$libs"' EXIT
 agda2hs locate > "$libs"
 
 rm -rf gen
-agda2hs --library-file="$libs" -o gen src/UoM/Examples.agda
+for m in Examples NormalForm; do
+    agda2hs --library-file="$libs" -o gen "src/UoM/$m.agda"
+done
+
+# The proofs are not compiled, only checked.
+for m in Laws Canonical; do
+    agda2hs --library-file="$libs" -o "$(mktemp -d)" "src/UoM/NormalForm/$m.agda"
+done
 
 for f in should-fail/*.agda; do
     if agda2hs --library-file="$libs" -i should-fail -o "$(mktemp -d)" "$f" > /dev/null 2>&1; then

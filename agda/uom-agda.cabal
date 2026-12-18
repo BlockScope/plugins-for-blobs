@@ -17,6 +17,7 @@ extra-source-files:
 library
   exposed-modules:
     UoM.Examples
+    UoM.NormalForm
     UoM.Quantity
   hs-source-dirs:   gen
   build-depends:    base >=4.13 && <5
