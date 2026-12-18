@@ -63,7 +63,7 @@ library
     , ghc-tcplugins-trace
     , template-haskell >=2.9
     , units-parser >=0.1.1.4
-    , uom-agda
+    , uom-liquid
   default-language: Haskell2010
   if impl(ghc >= 9.2) && impl(ghc < 9.16)
     hs-source-dirs:
@@ -166,7 +166,7 @@ test-suite doctest
     , ghc-tcplugins-trace
     , template-haskell >=2.9
     , units-parser >=0.1
-    , uom-agda
+    , uom-liquid
     , uom-quantity
   default-language: Haskell2010
   if impl(ghc >= 9.2) && impl(ghc < 9.16)

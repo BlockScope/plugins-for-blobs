@@ -4,6 +4,7 @@ packages:
     uom
     thoralf-uom
     agda
+    liquid
 tests: True
 write-ghc-environment-files: always
 

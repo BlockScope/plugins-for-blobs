@@ -13,6 +13,7 @@ packages:
 - ../uom/tutorial
 - ../uom/examples
 - ../agda
+- ../liquid
 allow-newer: true
 extra-deps:
 - units-parser-0.1.1.4

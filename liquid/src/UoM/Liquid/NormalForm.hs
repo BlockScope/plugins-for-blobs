@@ -6,7 +6,7 @@
 -- and is checked by LiquidHaskell, as are the theorems at the end.
 module UoM.Liquid.NormalForm
     ( NormUnit(..)
-    , size
+    , size, toList
     -- * Operations
     , one, atom, cons, mul, invert, divU, scale, pow, isOne
     , leftover, subst, divideBy, solve
@@ -33,6 +33,11 @@ data NormUnit k = One | Cons k Integer (NormUnit k)
 size :: NormUnit k -> Int
 size One = 0
 size (Cons _ _ u) = 1 + size u
+
+-- | The atoms of a unit with their exponents, in ascending order of atom.
+toList :: NormUnit k -> [(k, Integer)]
+toList One = []
+toList (Cons a i u) = (a, i) : toList u
 
 ------------------------------------------------------------------------
 -- Operations

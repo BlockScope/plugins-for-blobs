@@ -4,6 +4,7 @@ system-ghc: true
 packages:
 - .
 - agda
+- liquid
 extra-deps:
 - git: https://github.com/BlockScope/ghc-corroborate
   commit: a42966a58d9d8cf01c6c5a382e65882d09058f42

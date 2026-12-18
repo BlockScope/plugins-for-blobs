@@ -48,8 +48,8 @@ import qualified Data.Map as Map (fromList, map)
 import Data.List (sortOn)
 import Data.Maybe (isJust)
 
--- The verified normal form, generated from Agda with agda2hs.
-import qualified UoM.NormalForm as NF
+-- The normal form verified with LiquidHaskell.
+import qualified UoM.Liquid.NormalForm as NF
 
 -- | Base units are just represented as strings, for simplicity
 type BaseUnit = FastString
@@ -82,13 +82,17 @@ instance Outputable Atom where
     ppr (FamAtom tc tys) = ppr tc <> text " " <> ppr tys
 
 -- | A unit normal form is a signed multiset of atoms; we maintain the
--- invariant that the list is strictly sorted by atom and does not contain any
--- zero exponents. The algebraic operations come from "UoM.NormalForm", where
--- they are proven to preserve that invariant.
+-- invariant that it is strictly sorted by atom and does not contain any zero
+-- exponents. The algebraic operations come from "UoM.Liquid.NormalForm",
+-- where LiquidHaskell checks that they preserve that invariant.
 newtype NormUnit = NormUnit { _NormUnit :: NF.NormUnit Atom } deriving Eq
 
+-- | The atoms of a unit with their exponents, in ascending order of atom.
+toList :: NormUnit -> [(Atom, Integer)]
+toList = NF.toList . _NormUnit
+
 instance Outputable NormUnit where
-    ppr = ppr . Map.map (fsLit . show) . Map.fromList . _NormUnit
+    ppr = ppr . Map.map (fsLit . show) . Map.fromList . toList
 
 -- | The group identity, representing the dimensionless unit
 -- >>> showSDocUnsafe $ ppr one
@@ -116,19 +120,19 @@ famUnit tc = atom . FamAtom tc
 -- | Construct a normalised unit from a list of atom-exponent pairs, as the
 -- product of each atom raised to its exponent
 mkNormUnit :: [(Atom, Integer)] -> NormUnit
-mkNormUnit = NormUnit . foldr (\ (a, i) u -> (NF.atom a NF.^: i) NF.*: u) NF.one
+mkNormUnit = NormUnit . foldr (\ (a, i) u -> NF.mul (NF.pow (NF.atom a) i) u) NF.one
 
 -- | Multiplication of normalised units
 (*:) :: NormUnit -> NormUnit -> NormUnit
-u *: v = NormUnit $ _NormUnit u NF.*: _NormUnit v
+u *: v = NormUnit $ NF.mul (_NormUnit u) (_NormUnit v)
 
 -- | Division of normalised units
 (/:) :: NormUnit -> NormUnit -> NormUnit
-u /: v = NormUnit $ _NormUnit u NF./: _NormUnit v
+u /: v = NormUnit $ NF.divU (_NormUnit u) (_NormUnit v)
 
 -- | Expontentiation of normalised units
 (^:) :: NormUnit -> Integer -> NormUnit
-u ^: n = NormUnit $ _NormUnit u NF.^: n
+u ^: n = NormUnit $ NF.pow (_NormUnit u) n
 
 infixl 7 *:, /:
 infixr 8 ^:
@@ -147,11 +151,11 @@ isOne = NF.isOne . _NormUnit
 
 -- | Test whether a unit is constant (contains only base literals)
 isConstant :: NormUnit -> Bool
-isConstant = all (isBaseLiteral . fst) . _NormUnit
+isConstant = all (isBaseLiteral . fst) . toList
 
 -- | Extract the base units if a unit is constant
 maybeConstant :: NormUnit -> Maybe [(BaseUnit, Integer)]
-maybeConstant = mapM getBase . _NormUnit
+maybeConstant = mapM getBase . toList
     where
         getBase (BaseAtom ty, i) = (, i) <$> isStrLitTy ty
         getBase _ = Nothing
@@ -169,12 +173,12 @@ isBaseLiteral _ = False
 
 -- | Test whether all exponents in a unit are divisble by an integer
 divisible :: Integer -> NormUnit -> Bool
-divisible i = all (\ (_, j) -> j `rem` i == 0) . _NormUnit
+divisible i = all (\ (_, j) -> j `rem` i == 0) . toList
 
 -- | Test whether a type variable occurs in a unit (possibly under a
 -- type family application)
 occurs :: TyVar -> NormUnit -> Bool
-occurs a = any (occursAtom . fst) . _NormUnit
+occurs a = any (occursAtom . fst) . toList
     where
         occursAtom (BaseAtom ty) = elemVarSet a $ tyVarsOfType ty
         occursAtom (VarAtom b) = a == b
@@ -182,7 +186,7 @@ occurs a = any (occursAtom . fst) . _NormUnit
 
 -- | View a unit as a list of atoms in order of ascending absolute exponent
 ascending :: NormUnit -> [(Atom, Integer)]
-ascending = sortOn (abs . snd) . _NormUnit
+ascending = sortOn (abs . snd) . toList
 
 -- | Drop a variable from a unit
 leftover :: TyVar -> NormUnit -> NormUnit
@@ -190,8 +194,7 @@ leftover a = NormUnit . NF.leftover (VarAtom a) . _NormUnit
 
 -- | Divide all the exponents in a unit by an integer
 divideExponents :: Integer -> NormUnit -> NormUnit
-divideExponents i =
-    NormUnit . filter ((/= 0) . snd) . map (fmap (`quot` i)) . _NormUnit
+divideExponents i = mkNormUnit . map (fmap (`quot` i)) . toList
 
 -- | Substitute the first unit for the variable in the second unit
 substUnit :: TyVar -> NormUnit -> NormUnit -> NormUnit
