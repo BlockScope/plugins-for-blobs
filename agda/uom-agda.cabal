@@ -9,9 +9,12 @@ description:
 license:       BSD-3-Clause
 build-type:    Simple
 extra-source-files:
+  README.md
+  check-gen.sh
   generate.sh
   uom-agda.agda-lib
   src/UoM/*.agda
+  src/UoM/NormalForm/*.agda
   should-fail/*.agda
 
 library

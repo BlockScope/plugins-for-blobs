@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
-# Typecheck the Agda sources and generate Haskell into ./gen with agda2hs.
+# Typecheck the Agda sources and generate Haskell with agda2hs.
 # Also checks that the modules in ./should-fail are rejected.
+#
+# usage: generate.sh [OUT]
+#
+# OUT is the directory to write the Haskell to, ./gen if not given.
 set -euo pipefail
+out=$(realpath -m "${1:-$(dirname "$0")/gen}")
 cd "$(dirname "$0")"
 
 # Point Agda at the base library that ships with agda2hs, without touching
@@ -10,9 +15,9 @@ libs=$(mktemp)
 trap 'rm -f "$libs"' EXIT
 agda2hs locate > "$libs"
 
-rm -rf gen
+rm -rf "$out"
 for m in Examples NormalForm; do
-    agda2hs --library-file="$libs" -o gen "src/UoM/$m.agda"
+    agda2hs --library-file="$libs" -o "$out" "src/UoM/$m.agda"
 done
 
 # The proofs are not compiled, only checked.
