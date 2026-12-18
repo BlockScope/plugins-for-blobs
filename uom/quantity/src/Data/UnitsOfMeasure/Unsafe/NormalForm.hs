@@ -43,13 +43,12 @@ import GHC.Corroborate
 import GHC.Corroborate.Compare (cmpType, cmpTypes, cmpTyCon)
 import GHC.Corroborate.Shim (tyVarsOfType, tyVarsOfTypes)
 
-import qualified Data.Foldable as Foldable (all)
-import qualified Data.Map as Map
-    ( Map, singleton, fromList, toList, empty
-    , null, keys, filter, map, lookup, delete, unionWith
-    )
+import qualified Data.Map as Map (fromList, map)
 import Data.List (sortOn)
 import Data.Maybe (isJust)
+
+-- The verified normal form, generated from Agda with agda2hs.
+import qualified UoM.NormalForm as NF
 
 -- | Base units are just represented as strings, for simplicity
 type BaseUnit = FastString
@@ -59,8 +58,9 @@ type BaseUnit = FastString
 -- families that correspond to group operations).
 data Atom = BaseAtom Type | VarAtom TyVar | FamAtom TyCon [Type]
 
+-- The proofs about the normal form need equality to agree with the ordering.
 instance Eq Atom where
-    a == b = a == b
+    a == b = compare a b == EQ
 
 -- TODO: using cmpTypes here probably isn't ideal, but does it matter?
 instance Ord Atom where
@@ -81,21 +81,23 @@ instance Outputable Atom where
     ppr (FamAtom tc tys) = ppr tc <> text " " <> ppr tys
 
 -- | A unit normal form is a signed multiset of atoms; we maintain the
--- invariant that the map does not contain any zero values.
-newtype NormUnit = NormUnit { _NormUnit :: Map.Map Atom Integer } deriving Eq
+-- invariant that the list is strictly sorted by atom and does not contain any
+-- zero exponents. The algebraic operations come from "UoM.NormalForm", where
+-- they are proven to preserve that invariant.
+newtype NormUnit = NormUnit { _NormUnit :: NF.NormUnit Atom } deriving Eq
 
 instance Outputable NormUnit where
-    ppr = ppr . Map.map (fsLit . show) . _NormUnit
+    ppr = ppr . Map.map (fsLit . show) . Map.fromList . _NormUnit
 
 -- | The group identity, representing the dimensionless unit
 -- >>> showSDocUnsafe $ ppr one
 -- "[]"
 one :: NormUnit
-one = NormUnit Map.empty
+one = NormUnit NF.one
 
 -- | Construct a normalised unit from an atom
 atom :: Atom -> NormUnit
-atom a = NormUnit $ Map.singleton a 1
+atom = NormUnit . NF.atom
 
 -- | Construct a normalised unit from a single variable
 varUnit :: TyVar -> NormUnit
@@ -110,27 +112,22 @@ baseUnit = atom . BaseAtom
 famUnit :: TyCon -> [Type] -> NormUnit
 famUnit tc = atom . FamAtom tc
 
--- | Construct a normalised unit from a list of atom-exponent pairs
+-- | Construct a normalised unit from a list of atom-exponent pairs, as the
+-- product of each atom raised to its exponent
 mkNormUnit :: [(Atom, Integer)] -> NormUnit
-mkNormUnit = mkNormUnitMap . Map.fromList
-
--- | Construct a normalised unit from an atom-exponent map, applying
--- the signed multiset invariant
-mkNormUnitMap :: Map.Map Atom Integer -> NormUnit
-mkNormUnitMap =  NormUnit . Map.filter (/= 0)
+mkNormUnit = NormUnit . foldr (\ (a, i) u -> (NF.atom a NF.^: i) NF.*: u) NF.one
 
 -- | Multiplication of normalised units
 (*:) :: NormUnit -> NormUnit -> NormUnit
-u *: v = mkNormUnitMap $ Map.unionWith (+) (_NormUnit u) (_NormUnit v)
+u *: v = NormUnit $ _NormUnit u NF.*: _NormUnit v
 
 -- | Division of normalised units
 (/:) :: NormUnit -> NormUnit -> NormUnit
-u /: v = u *: invert v
+u /: v = NormUnit $ _NormUnit u NF./: _NormUnit v
 
 -- | Expontentiation of normalised units
 (^:) :: NormUnit -> Integer -> NormUnit
-_ ^: 0 = one
-u ^: n = NormUnit $ Map.map (* n) $ _NormUnit u
+u ^: n = NormUnit $ _NormUnit u NF.^: n
 
 infixl 7 *:, /:
 infixr 8 ^:
@@ -139,21 +136,21 @@ infixr 8 ^:
 -- >>> one == invert one
 -- True
 invert :: NormUnit -> NormUnit
-invert = NormUnit . Map.map negate . _NormUnit
+invert = NormUnit . NF.invert . _NormUnit
 
 -- | Test whether a unit is dimensionless
 -- >>> isOne one
 -- True
 isOne :: NormUnit -> Bool
-isOne = Map.null . _NormUnit
+isOne = NF.isOne . _NormUnit
 
 -- | Test whether a unit is constant (contains only base literals)
 isConstant :: NormUnit -> Bool
-isConstant = all isBaseLiteral . Map.keys . _NormUnit
+isConstant = all (isBaseLiteral . fst) . _NormUnit
 
 -- | Extract the base units if a unit is constant
 maybeConstant :: NormUnit -> Maybe [(BaseUnit, Integer)]
-maybeConstant = mapM getBase . Map.toList . _NormUnit
+maybeConstant = mapM getBase . _NormUnit
     where
         getBase (BaseAtom ty, i) = (, i) <$> isStrLitTy ty
         getBase _ = Nothing
@@ -171,12 +168,12 @@ isBaseLiteral _ = False
 
 -- | Test whether all exponents in a unit are divisble by an integer
 divisible :: Integer -> NormUnit -> Bool
-divisible i = Foldable.all (\ j -> j `rem` i == 0) . _NormUnit
+divisible i = all (\ (_, j) -> j `rem` i == 0) . _NormUnit
 
 -- | Test whether a type variable occurs in a unit (possibly under a
 -- type family application)
 occurs :: TyVar -> NormUnit -> Bool
-occurs a = any occursAtom . Map.keys . _NormUnit
+occurs a = any (occursAtom . fst) . _NormUnit
     where
         occursAtom (BaseAtom ty) = elemVarSet a $ tyVarsOfType ty
         occursAtom (VarAtom b) = a == b
@@ -184,19 +181,20 @@ occurs a = any occursAtom . Map.keys . _NormUnit
 
 -- | View a unit as a list of atoms in order of ascending absolute exponent
 ascending :: NormUnit -> [(Atom, Integer)]
-ascending = sortOn (abs . snd) . Map.toList . _NormUnit
+ascending = sortOn (abs . snd) . _NormUnit
 
 -- | Drop a variable from a unit
 leftover :: TyVar -> NormUnit -> NormUnit
-leftover a = NormUnit . Map.delete (VarAtom a) . _NormUnit
+leftover a = NormUnit . filter ((/= VarAtom a) . fst) . _NormUnit
 
 -- | Divide all the exponents in a unit by an integer
 divideExponents :: Integer -> NormUnit -> NormUnit
-divideExponents i = mkNormUnitMap . Map.map (`quot` i) . _NormUnit
+divideExponents i =
+    NormUnit . filter ((/= 0) . snd) . map (fmap (`quot` i)) . _NormUnit
 
 -- | Substitute the first unit for the variable in the second unit
 substUnit :: TyVar -> NormUnit -> NormUnit -> NormUnit
-substUnit a v u = case Map.lookup (VarAtom a) $ _NormUnit u of
+substUnit a v u = case lookup (VarAtom a) $ _NormUnit u of
     Nothing -> u
     Just i  -> (v ^: i) *: leftover a u
 

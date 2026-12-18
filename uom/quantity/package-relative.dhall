@@ -27,6 +27,7 @@
                     , "ghc-corroborate"
                     , "ghc-tcplugins-trace"
                     , "units-parser >=0.1.1.4"
+                    , "uom-agda"
                     ]
               , exposed-modules =
                 [ "Data.Theory.UoM"
@@ -195,6 +196,7 @@
                     , "ghc-corroborate"
                     , "ghc-tcplugins-trace"
                     , "units-parser >=0.1"
+                    , "uom-agda"
                     , "doctest-parallel >=0.2.3"
                     , "QuickCheck"
                     , "${prefix}uom-quantity"

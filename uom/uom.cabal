@@ -106,6 +106,7 @@ library uom-quantity
     , ghc-tcplugins-trace
     , template-haskell >=2.9
     , units-parser >=0.1.1.4
+    , uom-agda
   default-language: Haskell2010
   if impl(ghc >= 8.8.0)
     ghc-options: -Wall -Wno-unticked-promoted-constructors -fwrite-ide-info -hiedir=.hie
@@ -311,6 +312,7 @@ test-suite uom-quantity-doctest
     , ghc-tcplugins-trace
     , template-haskell >=2.9
     , units-parser >=0.1
+    , uom-agda
     , uom:uom-quantity
   default-language: Haskell2010
   if impl(ghc >= 8.8.0)
