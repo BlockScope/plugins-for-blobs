@@ -15,6 +15,7 @@ packages:
     uom/examples
     uom/th
     agda
+    liquid
     build
 
 tests: True
