@@ -1,6 +1,7 @@
 packages:
     build
     plugins-for-blobs.cabal
+    agda
 tests: True
 write-ghc-environment-files: always
 

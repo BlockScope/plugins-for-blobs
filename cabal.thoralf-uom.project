@@ -3,6 +3,7 @@ packages:
     thoralf
     uom
     thoralf-uom
+    agda
 tests: True
 write-ghc-environment-files: always
 

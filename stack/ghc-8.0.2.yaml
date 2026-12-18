@@ -10,6 +10,7 @@ packages:
 - ../uom/plugin
 - ../uom/defs
 - ../uom/examples
+- ../agda
 allow-newer: true
 extra-deps:
 - units-parser-0.1.1.4

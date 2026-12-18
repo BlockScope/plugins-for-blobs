@@ -3,6 +3,7 @@ install-ghc: false
 system-ghc: true
 packages:
 - ../
+- ../agda
 allow-newer: true
 extra-deps:
 - units-parser-0.1.1.4
