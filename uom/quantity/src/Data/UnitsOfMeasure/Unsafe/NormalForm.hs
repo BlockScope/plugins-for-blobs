@@ -31,6 +31,7 @@ module Data.UnitsOfMeasure.Unsafe.NormalForm
     , leftover
     , divideExponents
     , substUnit
+    , solveFor
     ) where
 
 #if __GLASGOW_HASKELL__ >= 804
@@ -185,7 +186,7 @@ ascending = sortOn (abs . snd) . _NormUnit
 
 -- | Drop a variable from a unit
 leftover :: TyVar -> NormUnit -> NormUnit
-leftover a = NormUnit . filter ((/= VarAtom a) . fst) . _NormUnit
+leftover a = NormUnit . NF.leftover (VarAtom a) . _NormUnit
 
 -- | Divide all the exponents in a unit by an integer
 divideExponents :: Integer -> NormUnit -> NormUnit
@@ -194,9 +195,14 @@ divideExponents i =
 
 -- | Substitute the first unit for the variable in the second unit
 substUnit :: TyVar -> NormUnit -> NormUnit -> NormUnit
-substUnit a v u = case lookup (VarAtom a) $ _NormUnit u of
-    Nothing -> u
-    Just i  -> (v ^: i) *: leftover a u
+substUnit a v u = NormUnit $ NF.subst (VarAtom a) (_NormUnit v) (_NormUnit u)
+
+-- | Solve the equation @u ~ One@ for a variable. This succeeds when the
+-- exponent of the variable divides all the other exponents, giving the unit
+-- that makes @u@ dimensionless when substituted for the variable. That it
+-- does is proven in the Agda module @UoM.NormalForm.Solve@.
+solveFor :: TyVar -> NormUnit -> Maybe NormUnit
+solveFor a = fmap NormUnit . NF.solve (VarAtom a) . _NormUnit
 
 -- $setup
 -- >>> import GHC.Corroborate (showSDocUnsafe, ppr)

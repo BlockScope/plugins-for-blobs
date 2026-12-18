@@ -1,5 +1,3 @@
-{-# LANGUAGE MultiWayIf #-}
-
 module Data.UnitsOfMeasure.Unsafe.Unify
     ( SubstItem(..)
     , substsSubst
@@ -17,9 +15,9 @@ import Data.UnitsOfMeasure.Unsafe.UnitDefs (UnitDefs(..), normaliseUnit)
 import Data.UnitsOfMeasure.Unsafe.Kind (isUnitKind, unitKind)
 import Data.UnitsOfMeasure.Unsafe.NormalForm
     ( NormUnit, Atom(..), (^:), (*:), (/:)
-    , mkNormUnit, varUnit, substUnit
+    , mkNormUnit, varUnit, substUnit, solveFor
     , isConstant, isOne, isBase
-    , divisible, divideExponents, leftover, ascending, occurs
+    , divideExponents, leftover, ascending, occurs
     )
 
 -- | A substitution is essentially a list of (variable, unit) pairs,
@@ -93,19 +91,22 @@ unifyOne uds ct tvs subst unsubst u
 
         go ls (at@(VarAtom a, i) : xs) = do
             tch <- if given_mode then return True else isTouchableTcPluginM a
-            let r = divideExponents (-i) $ leftover a u
-            if | tch && divisible i u -> return $
+            case if tch then solveFor a u else Nothing of
+                -- The exponent of the variable divides all the others.
+                Just r -> return $
                     if occurs a r
                     then Draw tvs subst unsubst
                     else Win tvs (extendSubst (SubstItem a r ct) subst) unsubst
 
-               | tch && not (all (isBase . fst) xs) -> do
-                    beta <- newUnitVar
-                    let subst' = extendSubst (SubstItem a (varUnit beta *: r) ct) subst
-                    let unsubst' = extendSubst (SubstItem beta (varUnit a    /: r) ct) unsubst
-                    unifyOne uds ct (beta:tvs) subst' unsubst' $ substUnit a (varUnit beta *: r) u
+                Nothing
+                    | tch && not (all (isBase . fst) xs) -> do
+                        let r = divideExponents (-i) $ leftover a u
+                        beta <- newUnitVar
+                        let subst' = extendSubst (SubstItem a (varUnit beta *: r) ct) subst
+                        let unsubst' = extendSubst (SubstItem beta (varUnit a    /: r) ct) unsubst
+                        unifyOne uds ct (beta:tvs) subst' unsubst' $ substUnit a (varUnit beta *: r) u
 
-               | otherwise -> go (at:ls) xs
+                    | otherwise -> go (at:ls) xs
 
         go ls (at@(FamAtom f tys, i) : xs) = do
             mb <- matchFam f tys

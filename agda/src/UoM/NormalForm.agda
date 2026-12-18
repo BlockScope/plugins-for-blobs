@@ -75,9 +75,45 @@ isOne [] = True
 isOne (_ ∷ _) = False
 {-# COMPILE AGDA2HS isOne #-}
 
+-- Drop an atom from a unit.
+leftover : ⦃ Ord k ⦄ → k → NormUnit k → NormUnit k
+leftover _ [] = []
+leftover a (x ∷ u) = if a == fst x then leftover a u else x ∷ leftover a u
+{-# COMPILE AGDA2HS leftover #-}
+
+consMaybe : k → Integer → Maybe (NormUnit k) → Maybe (NormUnit k)
+consMaybe _ _ Nothing = Nothing
+consMaybe a i (Just u) = Just ((a , i) ∷ u)
+{-# COMPILE AGDA2HS consMaybe #-}
+
+-- Divide every exponent by a non-zero integer, failing if any exponent is
+-- not a multiple of it. Each quotient is checked by multiplying it back, so
+-- nothing has to be assumed about `quot`.
+divideBy : Integer → NormUnit k → Maybe (NormUnit k)
+divideBy _ [] = Just []
+divideBy d ((a , i) ∷ u) =
+  if quot i d * d == i then consMaybe a (quot i d) (divideBy d u) else Nothing
+{-# COMPILE AGDA2HS divideBy #-}
+
+-- As divideBy, but safe to call with zero.
+divideExact : Integer → NormUnit k → Maybe (NormUnit k)
+divideExact d u = if d == 0 then Nothing else divideBy d u
+{-# COMPILE AGDA2HS divideExact #-}
+
 -- The exponent of an atom in a unit. This is the meaning of a unit: two
 -- units are the same when they give every atom the same exponent.
 expo : ⦃ Ord k ⦄ → k → NormUnit k → Integer
 expo _ [] = 0
 expo c ((a , i) ∷ u) = (if c == a then i else 0) + expo c u
 {-# COMPILE AGDA2HS expo #-}
+
+-- Substitute the unit v for the atom a in the unit u.
+subst : ⦃ Ord k ⦄ → k → NormUnit k → NormUnit k → NormUnit k
+subst a v u = (v ^: expo a u) *: leftover a u
+{-# COMPILE AGDA2HS subst #-}
+
+-- Solve u = 1 for the atom a: the unit r such that substituting r for a in u
+-- gives the dimensionless unit, when the exponent of a divides all the others.
+solve : ⦃ Ord k ⦄ → k → NormUnit k → Maybe (NormUnit k)
+solve a u = divideExact (negate (expo a u)) (leftover a u)
+{-# COMPILE AGDA2HS solve #-}
