@@ -16,7 +16,7 @@ for m in Examples NormalForm; do
 done
 
 # The proofs are not compiled, only checked.
-for m in Laws Canonical Solve; do
+for m in Laws Canonical Solve Fresh; do
     agda2hs --library-file="$libs" -o "$(mktemp -d)" "src/UoM/NormalForm/$m.agda"
 done
 
