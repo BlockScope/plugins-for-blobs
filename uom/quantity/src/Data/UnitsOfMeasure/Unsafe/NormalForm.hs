@@ -120,7 +120,7 @@ famUnit tc = atom . FamAtom tc
 -- | Construct a normalised unit from a list of atom-exponent pairs, as the
 -- product of each atom raised to its exponent
 mkNormUnit :: [(Atom, Integer)] -> NormUnit
-mkNormUnit = NormUnit . foldr (\ (a, i) u -> NF.mul (NF.pow (NF.atom a) i) u) NF.one
+mkNormUnit = NormUnit . NF.fromList
 
 -- | Multiplication of normalised units
 (*:) :: NormUnit -> NormUnit -> NormUnit
@@ -173,7 +173,7 @@ isBaseLiteral _ = False
 
 -- | Test whether all exponents in a unit are divisble by an integer
 divisible :: Integer -> NormUnit -> Bool
-divisible i = all (\ (_, j) -> j `rem` i == 0) . toList
+divisible i = NF.divisible i . _NormUnit
 
 -- | Test whether a type variable occurs in a unit (possibly under a
 -- type family application)
@@ -194,7 +194,7 @@ leftover a = NormUnit . NF.leftover (VarAtom a) . _NormUnit
 
 -- | Divide all the exponents in a unit by an integer
 divideExponents :: Integer -> NormUnit -> NormUnit
-divideExponents i = mkNormUnit . map (fmap (`quot` i)) . toList
+divideExponents i = NormUnit . NF.divideExponents i . _NormUnit
 
 -- | Substitute the first unit for the variable in the second unit
 substUnit :: TyVar -> NormUnit -> NormUnit -> NormUnit
