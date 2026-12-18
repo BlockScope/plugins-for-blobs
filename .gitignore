@@ -12,3 +12,4 @@ dist-newstyle/
 .bin/
 stan.html
 cabal.dev.project
+.liquid/
