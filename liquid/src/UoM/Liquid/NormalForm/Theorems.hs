@@ -38,7 +38,7 @@ expoList c ((a, i) : xs) = (if c == a then i else 0) + expoList c xs
 {-@ stepUnit :: a:k -> k -> {u:NormUnit k | expo a u /= 0} -> NormUnit k @-}
 stepUnit :: Ord k => k -> k -> NormUnit k -> NormUnit k
 stepUnit a b u =
-    subst a (mul (atom b) (divideExponents (0 - expo a u) (leftover a u))) u
+    subst a (mul (atom b) (divideExponents (negate (expo a u)) (leftover a u))) u
 
 ------------------------------------------------------------------------
 -- Theorems
@@ -54,7 +54,7 @@ x &&& _ = x
             -> { expo c (mul u v) == expo c u + expo c v } / [size u + size v] @-}
 expoMul :: Ord k => k -> NormUnit k -> NormUnit k -> ()
 expoMul _ One _ = ()
-expoMul _ (Cons _ _ _) One = ()
+expoMul _ Cons{} One = ()
 expoMul c (Cons a i xs) (Cons b j ys)
     | a < b = expoMul c xs (Cons b j ys)
     | a == b = if i + j == 0 then expoMul c xs ys else expoMul c xs ys
@@ -93,7 +93,7 @@ belowExpo a (Cons _ _ u) = belowExpo a u
 {-@ isOneSound :: u:{NormUnit k | isOne u} -> c:k -> { expo c u == 0 } @-}
 isOneSound :: Eq k => NormUnit k -> k -> ()
 isOneSound One _ = ()
-isOneSound (Cons _ _ _) _ = ()
+isOneSound Cons{} _ = ()
 
 -- | isOne is a complete test: a unit with every exponent zero is One.
 {-@ isOneComplete :: u:NormUnit k -> (c:k -> { expo c u == 0 }) -> { isOne u } @-}
@@ -142,7 +142,7 @@ expoSubst c a v u =
 solveSound :: Ord k => k -> NormUnit k -> NormUnit k -> k -> ()
 solveSound a u r c =
     expoSubst c a r u
-    &&& expoPow c r (0 - expo a u)
+    &&& expoPow c r (negate (expo a u))
     &&& expoLeftover c a u
 
 -- | A solution does not mention the atom that was solved for.
@@ -150,7 +150,7 @@ solveSound a u r c =
                 -> r:{NormUnit k | pow r (0 - expo a u) == leftover a u}
                 -> { expo a r == 0 } @-}
 solveOccurs :: Eq k => k -> NormUnit k -> NormUnit k -> ()
-solveOccurs a u r = expoPow a r (0 - expo a u) &&& expoLeftover a a u
+solveOccurs a u r = expoPow a r (negate (expo a u)) &&& expoLeftover a a u
 
 -- | The unifier's other step substitutes a := b * r for a fresh b. That can
 -- be undone with b := a / r, so the step neither loses nor invents solutions.
@@ -196,8 +196,8 @@ expoDivideExponents c d (Cons a i u) =
                     && expo b (divideExponents (0 - expo a u) (leftover a u)) == 0 } @-}
 stepOccurs :: Eq k => k -> k -> NormUnit k -> ()
 stepOccurs a b u =
-    expoDivideExponents a (0 - expo a u) (leftover a u)
-    &&& expoDivideExponents b (0 - expo a u) (leftover a u)
+    expoDivideExponents a (negate (expo a u)) (leftover a u)
+    &&& expoDivideExponents b (negate (expo a u)) (leftover a u)
     &&& expoLeftover a a u
     &&& expoLeftover b a u
 
@@ -212,9 +212,9 @@ stepOccurs a b u =
                         else (if c == a then 0 else rem (expo c u) (expo a u))) } @-}
 stepExpo :: Ord k => k -> k -> NormUnit k -> k -> ()
 stepExpo a b u c =
-    expoSubst c a (mul (atom b) (divideExponents (0 - expo a u) (leftover a u))) u
-    &&& expoMul c (atom b) (divideExponents (0 - expo a u) (leftover a u))
-    &&& expoDivideExponents c (0 - expo a u) (leftover a u)
+    expoSubst c a (mul (atom b) (divideExponents (negate (expo a u)) (leftover a u))) u
+    &&& expoMul c (atom b) (divideExponents (negate (expo a u)) (leftover a u))
+    &&& expoDivideExponents c (negate (expo a u)) (leftover a u)
     &&& expoLeftover c a u
 
 -- | So every exponent but the fresh variable's is strictly smaller in

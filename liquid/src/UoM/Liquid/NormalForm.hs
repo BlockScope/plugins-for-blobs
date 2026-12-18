@@ -75,7 +75,7 @@ mul (Cons a i xs) (Cons b j ys)
 {-@ reflect invert @-}
 invert :: NormUnit k -> NormUnit k
 invert One = One
-invert (Cons a i u) = Cons a (0 - i) (invert u)
+invert (Cons a i u) = Cons a (negate i) (invert u)
 
 -- | Division of units.
 {-@ reflect divU @-}
@@ -97,7 +97,7 @@ pow u n = if n == 0 then One else scale n u
 {-@ reflect isOne @-}
 isOne :: NormUnit k -> Bool
 isOne One = True
-isOne (Cons _ _ _) = False
+isOne Cons{} = False
 
 -- | Drop an atom from a unit.
 {-@ reflect leftover @-}
@@ -147,7 +147,7 @@ divideBy d (Cons a i u) =
           -> Maybe ({r:NormUnit k | pow r (0 - expo a u) == leftover a u && expo a u /= 0}) @-}
 solve :: Eq k => k -> NormUnit k -> Maybe (NormUnit k)
 solve a u =
-    let d = 0 - expo a u in
+    let d = negate (expo a u) in
     if d == 0 then Nothing else divideBy d (leftover a u)
 
 -- | Construct a unit from a list of atom-exponent pairs, as the product of
