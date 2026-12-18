@@ -15,6 +15,9 @@ needed to check it.
 - `UoM.Liquid.NormalForm.Theorems` has theorems about those operations. Each
   is a function returning `()`. Its statement is the refinement type in the
   comment above it and its body is the proof. Nothing in it runs.
+- `UoM.Liquid.Unify` has `decide`, which says what the unifier should do next
+  with a unit. `unifyOne` in `Data.UnitsOfMeasure.Unsafe.Unify` of
+  `uom-quantity` carries out what it decides.
 
 A unit is a list of atoms with exponents. The data type is refined so that the
 atoms are strictly ascending and no exponent is zero, and LiquidHaskell checks
@@ -34,6 +37,11 @@ What is proven:
 - **The fresh variable step.** Substituting `a := b * r` for a fresh `b` can
   be undone with `b := a / r`. Afterwards every exponent but that of `b` is
   strictly smaller in absolute value than the exponent of `a` was.
+- **The decisions.** When `decide` says a unit is dimensionless, it is. When
+  it says to solve for a variable with a unit, substituting that unit makes
+  the unit dimensionless and the variable does not occur in it. When it says
+  to take a fresh variable step, the unit it gives is the one the theorems
+  about that step are stated for.
 
 What is assumed or not covered:
 
@@ -47,7 +55,9 @@ What is assumed or not covered:
   which test for zero themselves.
 - The unifier's loop is in `Data.UnitsOfMeasure.Unsafe.Unify` and is not
   proven to terminate, only that each fresh variable step shrinks the
-  exponents.
+  exponents. Reducing a type family can give any unit at all.
+- Nothing is proven about which atom `decide` picks or the order it looks at
+  them in, only that what it then says to do is right.
 - Everything specific to GHC: touchability, fresh variable supply, the occurs
   check inside type family arguments and type family reduction.
 

@@ -14,11 +14,11 @@ import GHC.Corroborate
 import Data.UnitsOfMeasure.Unsafe.UnitDefs (UnitDefs(..), normaliseUnit)
 import Data.UnitsOfMeasure.Unsafe.Kind (isUnitKind, unitKind)
 import Data.UnitsOfMeasure.Unsafe.NormalForm
-    ( NormUnit, Atom(..), (^:), (*:), (/:)
-    , mkNormUnit, varUnit, substUnit, solveFor
-    , isConstant, isOne, isBase
-    , divideExponents, leftover, ascending, occurs
+    ( NormUnit, Step(..), (*:), (/:)
+    , varUnit, substUnit, substFam
+    , decide, resume, variables, occurs
     )
+import Control.Monad (filterM)
 
 -- | A substitution is essentially a list of (variable, unit) pairs,
 -- but we keep the original 'Ct' that lead to the substitution being
@@ -78,47 +78,49 @@ unifyUnits uds (UnitEquality ct u0 v0) = do
     tcPluginTrace "unifyUnits" (ppr u0 $$ ppr v0)
     unifyOne uds ct [] [] [] (u0 /: v0)
 
+-- | Make a unit dimensionless. What to do at each turn is decided by
+-- 'decide', which is checked by LiquidHaskell. This carries out those
+-- decisions, supplying what only GHC knows: which variables are touchable,
+-- fresh variables and whether a type family application reduces.
 unifyOne :: UnitDefs -> Ct -> [TyVar] -> TySubst -> TySubst -> NormUnit -> TcPluginM UnifyResult
-unifyOne uds ct tvs subst unsubst u
-    | isOne u = return $ Win tvs subst unsubst
-    | isConstant u = return Lose
-    | otherwise = tcPluginTrace "unifyOne" (ppr u) >> go [] (ascending u)
+unifyOne uds ct tvs subst unsubst u = do
+    tcPluginTrace "unifyOne" (ppr u)
+    touchable <- touchables
+    run touchable (decide touchable u)
 
     where
-        go :: [(Atom, Integer)] -> [(Atom, Integer)] -> TcPluginM UnifyResult
+        run :: (TyVar -> Bool) -> Step -> TcPluginM UnifyResult
 
-        go _ [] = return $ Draw tvs subst unsubst
+        run _ Won = return $ Win tvs subst unsubst
 
-        go ls (at@(VarAtom a, i) : xs) = do
-            tch <- if given_mode then return True else isTouchableTcPluginM a
-            case if tch then solveFor a u else Nothing of
-                -- The exponent of the variable divides all the others.
-                Just r -> return $
-                    if occurs a r
-                    then Draw tvs subst unsubst
-                    else Win tvs (extendSubst (SubstItem a r ct) subst) unsubst
+        run _ Lost = return Lose
 
-                Nothing
-                    | tch && not (all (isBase . fst) xs) -> do
-                        let r = divideExponents (-i) $ leftover a u
-                        beta <- newUnitVar
-                        let subst' = extendSubst (SubstItem a (varUnit beta *: r) ct) subst
-                        let unsubst' = extendSubst (SubstItem beta (varUnit a    /: r) ct) unsubst
-                        unifyOne uds ct (beta:tvs) subst' unsubst' $ substUnit a (varUnit beta *: r) u
+        run _ Stuck = return $ Draw tvs subst unsubst
 
-                    | otherwise -> go (at:ls) xs
+        run _ (Solve a r) = return $
+            if occurs a r
+            then Draw tvs subst unsubst
+            else Win tvs (extendSubst (SubstItem a r ct) subst) unsubst
 
-        go ls (at@(FamAtom f tys, i) : xs) = do
+        run _ (Fresh a r) = do
+            beta <- newUnitVar
+            let subst' = extendSubst (SubstItem a (varUnit beta *: r) ct) subst
+            let unsubst' = extendSubst (SubstItem beta (varUnit a    /: r) ct) unsubst
+            unifyOne uds ct (beta:tvs) subst' unsubst' $ substUnit a (varUnit beta *: r) u
+
+        run touchable (Family f tys k) = do
             mb <- matchFam f tys
             case normaliseUnit uds . snd =<< mb of
-                Just v ->
-                    unifyOne uds ct tvs subst unsubst $
-                        mkNormUnit (ls ++ xs) *: v ^: i
+                Just v -> unifyOne uds ct tvs subst unsubst $ substFam f tys v u
+                Nothing -> run touchable (resume touchable u k)
 
-                Nothing -> go (at:ls) xs
-
-        go ls (at@(BaseAtom  _, _) : xs) = go (at:ls) xs
-
+        -- Which of the variables of the unit may be solved for.
+        touchables :: TcPluginM (TyVar -> Bool)
+        touchables
+            | given_mode = return $ const True
+            | otherwise = do
+                tchs <- filterM isTouchableTcPluginM (variables u)
+                return (`elem` tchs)
 
         given_mode = isGiven (ctEvidence ct)
 

@@ -32,6 +32,14 @@ module Data.UnitsOfMeasure.Unsafe.NormalForm
     , divideExponents
     , substUnit
     , solveFor
+    , variables
+
+    -- * Deciding what the unifier does next
+    , Step(..)
+    , Resume
+    , decide
+    , resume
+    , substFam
     ) where
 
 #if __GLASGOW_HASKELL__ >= 804
@@ -50,6 +58,7 @@ import Data.Maybe (isJust)
 
 -- The normal form verified with LiquidHaskell.
 import qualified UoM.Liquid.NormalForm as NF
+import qualified UoM.Liquid.Unify as U
 
 -- | Base units are just represented as strings, for simplicity
 type BaseUnit = FastString
@@ -203,9 +212,75 @@ substUnit a v u = NormUnit $ NF.subst (VarAtom a) (_NormUnit v) (_NormUnit u)
 -- | Solve the equation @u ~ One@ for a variable. This succeeds when the
 -- exponent of the variable divides all the other exponents, giving the unit
 -- that makes @u@ dimensionless when substituted for the variable. That it
--- does is proven in the Agda module @UoM.NormalForm.Solve@.
+-- does is checked by LiquidHaskell in "UoM.Liquid.NormalForm.Theorems".
 solveFor :: TyVar -> NormUnit -> Maybe NormUnit
 solveFor a = fmap NormUnit . NF.solve (VarAtom a) . _NormUnit
+
+-- | The type variables that are atoms of a unit
+variables :: NormUnit -> [TyVar]
+variables u = [a | (VarAtom a, _) <- toList u]
+
+-- | What the unifier should do next with a unit that is to be made
+-- dimensionless. This is "UoM.Liquid.Unify"'s @Step@, which is checked by
+-- LiquidHaskell, with GHC's types for the atoms.
+data Step
+    = Won
+    -- ^ The unit is dimensionless.
+    | Lost
+    -- ^ The unit is made only of literal base units.
+    | Stuck
+    -- ^ No progress can be made.
+    | Solve TyVar NormUnit
+    -- ^ Substituting the unit for the variable makes the unit dimensionless.
+    | Fresh TyVar NormUnit
+    -- ^ For this variable @a@ and unit @r@, substitute @b *: r@ for @a@ with
+    -- @b@ a fresh variable, and carry on with the result.
+    | Family TyCon [Type] Resume
+    -- ^ Try to reduce this type family application. If it reduces, substitute
+    -- the result for it and carry on, otherwise 'resume'.
+
+-- | Where to pick up from when a type family application does not reduce
+newtype Resume = Resume [(Atom, Integer)]
+
+-- | Decide what to do with a unit, given which type variables may be solved
+-- for.
+decide :: (TyVar -> Bool) -> NormUnit -> Step
+decide touchable =
+    fromStep . U.decide kindOf (touchableAtom touchable) . _NormUnit
+
+-- | Decide what to do with a unit after a type family application did not
+-- reduce.
+resume :: (TyVar -> Bool) -> NormUnit -> Resume -> Step
+resume touchable u (Resume xs) =
+    fromStep $ U.resume kindOf (touchableAtom touchable) (_NormUnit u) xs
+
+kindOf :: Atom -> U.Kind
+kindOf a@(BaseAtom _) = if isBaseLiteral a then U.Literal else U.Base
+kindOf (VarAtom _) = U.Var
+kindOf (FamAtom _ _) = U.Fam
+
+touchableAtom :: (TyVar -> Bool) -> Atom -> Bool
+touchableAtom touchable (VarAtom a) = touchable a
+touchableAtom _ _ = False
+
+fromStep :: U.Step Atom -> Step
+fromStep U.Won = Won
+fromStep U.Lost = Lost
+fromStep U.Stuck = Stuck
+fromStep (U.Solve (VarAtom a) r) = Solve a (NormUnit r)
+fromStep (U.Fresh (VarAtom a) r) = Fresh a (NormUnit r)
+fromStep (U.Family (FamAtom f tys) xs) = Family f tys (Resume xs)
+-- Only variables are solved for and only type families are reduced, going by
+-- kindOf, so these do not arise.
+fromStep (U.Solve _ _) = Stuck
+fromStep (U.Fresh _ _) = Stuck
+fromStep (U.Family _ _) = Stuck
+
+-- | Substitute the first unit for the stuck type family application in the
+-- second unit
+substFam :: TyCon -> [Type] -> NormUnit -> NormUnit -> NormUnit
+substFam f tys v u =
+    NormUnit $ NF.subst (FamAtom f tys) (_NormUnit v) (_NormUnit u)
 
 -- $setup
 -- >>> import GHC.Corroborate (showSDocUnsafe, ppr)

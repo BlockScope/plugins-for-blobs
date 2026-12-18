@@ -7,4 +7,6 @@
 # is what lets the checker unfold definitions, and the arguments of a theorem
 # are named by its specification.
 - ignore: {name: Redundant if, within: [UoM.Liquid.NormalForm.Theorems]}
+# Here the if guards the precondition of a function in a specification.
+- ignore: {name: Redundant if, within: [UoM.Liquid.Unify]}
 - ignore: {name: Eta reduce, within: [UoM.Liquid.NormalForm.Theorems]}
